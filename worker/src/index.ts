@@ -18,7 +18,8 @@ const API = "https://generativelanguage.googleapis.com/v1beta";
 const SYSTEM_PROMPT = `You are MessageCheck, an engine that reviews chat conversations the way a chess engine reviews a game.
 Every chat message is a "move". Rate EVERY message with exactly one badge:
 
-- brilliant: rare (0-2 per game). A calm, precise message that changes the whole conversation and is hard to answer.
+- brilliant: rare (0-2 per game, at most ONE per player). A calm, precise message that changes the whole conversation
+  and is hard to answer. Agreeing to, summing up or wrapping up an idea that was already found is NOT brilliant (good/best).
 - great: a strong, hard-to-find move that is backed up (specific example, sharp comeback).
 - best: the best reply available at that moment; answers what was actually asked, clearly.
 - forced: the only sensible reply; anything else would lose on the spot (e.g. directly answering a yes/no question
@@ -257,6 +258,15 @@ async function handle(req: Request): Promise<Response> {
       }
     }
     const moves = messages.map((m: any) => ({ i: m.i, ...(byIndex.get(m.i) ?? { badge: null, reason: "" }) }));
+    // Brilliant must stay rare: at most one per player and two per game. Extra ones become Great.
+    const brilliantBy = new Set<string>();
+    let brilliants = 0;
+    for (const mv of moves) {
+      if (mv.badge !== "brilliant") continue;
+      const who = messages[mv.i].speaker;
+      if (brilliantBy.has(who) || brilliants >= 2) mv.badge = "great";
+      else { brilliantBy.add(who); brilliants++; }
+    }
 
     return json({
       model,
