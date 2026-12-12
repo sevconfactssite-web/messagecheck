@@ -5,10 +5,8 @@ import { mountBoard, idle as boardIdle, playReview, showMove } from "./board.js"
 const MAX_MESSAGES = 150;        // must match the server limits in review.mts
 const MAX_MESSAGE_CHARS = 1000;
 const MAX_TOTAL_CHARS = 19000;   // a little under the server's 20,000 to leave room for names
-// On Netlify the AI function is on the same site; anywhere else (GitHub Pages) it's called on Netlify.
-const REVIEW_URL = /netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)
-  ? "/.netlify/functions/review"
-  : "https://messagecheck.netlify.app/.netlify/functions/review";
+// The AI runs on a Cloudflare Worker, which keeps the Gemini key secret.
+const REVIEW_URL = "https://messagecheck-ai.sevcon-facts.workers.dev";
 const COLORS = ["#5b8def", "#e0719e", "#f0a04b", "#9b7bea", "#4fc1c9", "#d9c94a"];
 
 const $ = (id) => document.getElementById(id);
