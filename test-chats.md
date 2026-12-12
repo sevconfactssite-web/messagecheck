@@ -156,3 +156,23 @@ Expected message: "That looks like one long piece of writing, not a conversation
 ```
 The history of the bicycle is longer than most people think. Early designs appeared in the early nineteenth century, when inventors experimented with two-wheeled machines pushed along by the rider's feet. Pedals came later, attached directly to the front wheel, which led to the famous high-wheeled designs where the front wheel grew enormous to increase speed. These were dangerous, and riders often fell forward over the handlebars. The safety bicycle, with two wheels of similar size and a chain driving the rear wheel, solved many of these problems and quickly became the standard design. Pneumatic tyres made riding far more comfortable, and the bicycle became a cheap, practical way for ordinary people to travel. Today bicycles are used for commuting, sport and leisure all around the world.
 ```
+
+## 10. Logical debate (should score high, few blunders)
+
+Expected: mostly Best/Great/Good, a Book opening, maybe a Forced concession and one Brilliant; Maya's "everyone knows" is an Inaccuracy/Mistake.
+
+```
+Maya: should our school switch to a 4 day week?
+Theo: depends what we're trying to fix. attendance, burnout, or costs?
+Maya: mainly burnout. students are exhausted by thursday
+Theo: fair, but a 4 day week usually means longer days. 8 hours instead of 6.5 doesn't obviously reduce exhaustion
+Maya: the districts that tried it reported better attendance though
+Theo: attendance yes, but the bigger studies found small drops in test scores, especially for younger kids
+Maya: ok that's a real point. but everyone knows teachers would be happier
+Theo: "everyone knows" isn't evidence. though teacher retention did improve in some rural districts, that part is true
+Maya: right, retention is what i meant. so the tradeoff is retention vs a small learning loss
+Theo: exactly. and the learning loss could be offset if the 5th day had optional tutoring
+Maya: so a 4 day week with an optional 5th tutoring day. that keeps the retention benefit and covers the kids who fall behind
+Theo: honestly that's better than what i was going to argue. i'd support a one year pilot with that design
+Maya: deal. pilot, measure scores and retention, decide after
+```
