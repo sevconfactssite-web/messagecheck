@@ -3,3 +3,17 @@
 
 [functions]
   directory = "netlify/functions"
+
+# The page now lives on GitHub Pages. Netlify only runs the AI function (it keeps the Gemini key secret).
+# 1. The AI function keeps working here (rules are checked top to bottom; first match wins).
+[[redirects]]
+  from = "/.netlify/functions/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+# 2. Every other address goes to the same page on GitHub.
+[[redirects]]
+  from = "/*"
+  to = "https://sevconfactssite-web.github.io/messagecheck/:splat"
+  status = 301
+  force = true
