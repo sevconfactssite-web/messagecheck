@@ -189,3 +189,9 @@ button, textarea, input { font: inherit; color: inherit; }
 .chip2 { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; padding-left: 4px; }
 .chip-icon { display: inline-flex; }
 .chip-icon .badge { width: 14px; height: 14px; }
+
+/* Profile pictures dropped onto a message. */
+.avatar.has-pfp { background-size: cover !important; background-position: center !important; }
+.avatar.has-pfp .initial { visibility: hidden; }
+.msg.pfp-drop { outline: 2px dashed var(--accent); outline-offset: -2px; }
+.msg.pfp-drop .avatar { box-shadow: 0 0 0 3px var(--accent); }

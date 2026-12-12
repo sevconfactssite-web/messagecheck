@@ -318,8 +318,10 @@ function renderReview(messages, isA, result, labels) {
     const move = result.moves?.[i] ?? { badge: null, reason: "" };
     const b = BADGES[move.badge];
     const b2 = b ? BADGES[move.also] : null; // optional second badge, always shown after the best fit
-    const avatar = el("div", { class: "avatar", style: `background:${color.get(m.speaker)}` },
-      (m.speaker.match(/[\p{L}\p{N}]/u)?.[0] ?? "?").toUpperCase());
+    const avatar = el("div", { class: "avatar", style: `background:${color.get(m.speaker)}`,
+      "data-speaker": m.speaker, title: `Drop an image here to set ${m.speaker}'s picture` },
+      el("span", { class: "initial" }, (m.speaker.match(/[\p{L}\p{N}]/u)?.[0] ?? "?").toUpperCase()));
+    applyPfp(avatar, m.speaker);
     if (b) avatar.insertAdjacentHTML("beforeend", badgeSVG(move.badge, 22));
 
     const meta = el("div", { class: "meta" },
@@ -353,7 +355,7 @@ function renderReview(messages, isA, result, labels) {
     P(el("b", {}, result.title || "Game over")),
     result.verdict ? P(result.verdict) : null,
     P(...stats.accuracy.map((a, k) => [k ? " · " : "", `${a.name}: ${a.value}% accuracy`]).flat()),
-    P(el("span", { class: "time" }, "Tap any message for a joke and what its badge means. Press ＋ for a new review.")));
+    P(el("span", { class: "time" }, "Tap any message for a joke and what its badge means. Drag an image onto a message to give that person a picture. Press ＋ for a new review.")));
 }
 
 function lighten(hex) {
@@ -460,6 +462,68 @@ function runSample() {
     moves: SAMPLE.map(([, , badge, reason], i) => ({ i, badge, reason })),
   }, { a: "You", b: "Them", aIsYou: true });
 }
+
+// ---- profile pictures: drop an image on someone's message to use it as their picture ----
+// Pictures stay in this browser (saved locally); they are never sent to the AI.
+const PFP_KEY = "messagecheck-pfps";
+const pfps = new Map(Object.entries(JSON.parse(localStorage.getItem(PFP_KEY) || "{}")));
+
+function applyPfp(avatar, speaker) {
+  const url = pfps.get(speaker);
+  avatar.classList.toggle("has-pfp", !!url);
+  avatar.style.backgroundImage = url ? `url("${url}")` : "";
+}
+
+function shrinkImage(file, size = 128) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      const s = Math.min(img.width, img.height); // crop to a centred square
+      c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => reject(new Error("Not an image"));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+function dropSpeaker(e) {
+  const msg = e.target.closest?.(".msg");
+  return msg?.querySelector(".avatar[data-speaker]")?.dataset.speaker ?? null;
+}
+
+let dropHover = null;
+function setDropHover(msg) {
+  if (dropHover === msg) return;
+  dropHover?.classList.remove("pfp-drop");
+  dropHover = msg;
+  dropHover?.classList.add("pfp-drop");
+}
+
+document.addEventListener("dragover", (e) => {
+  if (![...(e.dataTransfer?.types ?? [])].includes("Files")) return;
+  e.preventDefault(); // otherwise the browser opens the image and leaves the site
+  const speaker = dropSpeaker(e);
+  e.dataTransfer.dropEffect = speaker ? "copy" : "none";
+  setDropHover(speaker ? e.target.closest(".msg") : null);
+});
+document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) setDropHover(null); });
+document.addEventListener("drop", async (e) => {
+  if (![...(e.dataTransfer?.types ?? [])].includes("Files")) return;
+  e.preventDefault();
+  setDropHover(null);
+  const speaker = dropSpeaker(e);
+  const file = [...e.dataTransfer.files].find((f) => f.type.startsWith("image/"));
+  if (!speaker || !file) return;
+  try {
+    pfps.set(speaker, await shrinkImage(file));
+    try { localStorage.setItem(PFP_KEY, JSON.stringify(Object.fromEntries(pfps))); } catch { /* storage full: keep for this visit */ }
+    for (const a of document.querySelectorAll(".avatar[data-speaker]")) if (a.dataset.speaker === speaker) applyPfp(a, speaker);
+  } catch { /* not a readable image */ }
+});
 
 $("btn-new").addEventListener("click", reset);
 $("btn-sample").addEventListener("click", runSample);
