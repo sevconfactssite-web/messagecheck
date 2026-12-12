@@ -317,6 +317,7 @@ function renderReview(messages, isA, result, labels) {
   messages.forEach((m, i) => {
     const move = result.moves?.[i] ?? { badge: null, reason: "" };
     const b = BADGES[move.badge];
+    const b2 = b ? BADGES[move.also] : null; // optional second badge, always shown after the best fit
     const avatar = el("div", { class: "avatar", style: `background:${color.get(m.speaker)}` },
       (m.speaker.match(/[\p{L}\p{N}]/u)?.[0] ?? "?").toUpperCase());
     if (b) avatar.insertAdjacentHTML("beforeend", badgeSVG(move.badge, 22));
@@ -324,13 +325,16 @@ function renderReview(messages, isA, result, labels) {
     const meta = el("div", { class: "meta" },
       el("span", { class: "name", style: `color:${color.get(m.speaker)}` }, m.speaker),
       m.time ? el("span", { class: "time" }, m.time) : null,
-      b ? el("span", { class: "chip", style: `background:${b.color}33;color:${lighten(b.color)}` }, b.label) : null);
+      b ? el("span", { class: "chip", style: `background:${b.color}33;color:${lighten(b.color)}` }, b.label) : null,
+      b && b2 ? el("span", { class: "chip chip2", style: `background:${b2.color}22;color:${lighten(b2.color)}` },
+        el("span", { class: "chip-icon", html: badgeSVG(move.also, 14) }), b2.label) : null);
 
     // The AI's reason is always visible; the joke and the badge meaning open on click.
     const reason = b && move.reason ? el("p", { class: "reason" }, move.reason) : null;
     const detail = b ? el("div", { class: "detail" },
       el("p", { class: "joke" }, randomJoke(move.badge)),
-      el("p", { class: "meaning" }, `${b.label}: ${b.meaning}`)) : null;
+      el("p", { class: "meaning" }, `${b.label}: ${b.meaning}`),
+      b2 ? el("p", { class: "meaning" }, `Also ${b2.label}: ${b2.meaning}`) : null) : null;
 
     const node = el("div", { class: "msg" + (b ? " rated" : ""), style: b ? `border-left-color:${b.color}` : "" },
       avatar,

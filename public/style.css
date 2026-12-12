@@ -185,3 +185,7 @@ button, textarea, input { font: inherit; color: inherit; }
   .summary, .chat { grid-column: 1; }
   .chat-topic { display: none; }
 }
+/* Optional second badge: smaller and softer than the best-fit one. */
+.chip2 { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; padding-left: 4px; }
+.chip-icon { display: inline-flex; }
+.chip-icon .badge { width: 14px; height: 14px; }
