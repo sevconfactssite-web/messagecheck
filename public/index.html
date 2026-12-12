@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MessageCheck</title>
+  <meta name="description" content="Review your chats like a chess game. Brilliant moves, blunders and illegal moves.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%232a9d96'/><text x='50' y='70' font-family='Arial Black,Arial' font-weight='900' font-size='56' text-anchor='middle' fill='white'>W</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- far-left rail -->
+    <nav class="rail" aria-label="Main">
+      <div class="rail-logo" title="MessageCheck">MC</div>
+      <div class="rail-sep"></div>
+      <button class="rail-btn" id="btn-new" title="New review" aria-label="New review">＋</button>
+      <button class="rail-btn" id="btn-sample" title="Try a sample game" aria-label="Try a sample game">♞</button>
+    </nav>
+
+    <!-- channel sidebar: doubles as the badge legend -->
+    <aside class="sidebar">
+      <header class="side-head">
+        <div class="side-title">MessageCheck</div>
+        <div class="side-sub">chat reviews, chess style</div>
+      </header>
+      <div class="side-section">Channels</div>
+      <div class="channel active"><span class="hash">#</span> new-review</div>
+      <div class="side-section">Badges</div>
+      <ul class="legend" id="legend"></ul>
+    </aside>
+
+    <!-- main chat -->
+    <main class="chat">
+      <header class="chat-head">
+        <span class="hash">#</span>
+        <span class="chat-title" id="chat-title">new-review</span>
+        <span class="chat-topic" id="chat-topic">Paste a chat, pick who you are, get your moves rated.</span>
+      </header>
+
+      <div class="log" id="log" aria-live="polite"></div>
+
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" placeholder="Paste a chat here (Discord copy-paste, WhatsApp export, or Name: message lines)…" aria-label="Chat to review"></textarea>
+        <button type="submit" class="send" id="send" title="Check it">Check it</button>
+      </form>
+    </main>
+
+    <!-- review summary -->
+    <aside class="summary idle" id="summary">
+      <div class="board-wrap" id="board"></div>
+      <div id="sum-stats" hidden>
+      <div class="sum-title" id="sum-title"></div>
+      <div class="evaltext" id="evaltext"></div>
+      <div class="evalbar"><div class="evalfill" id="evalfill"></div></div>
+      <svg class="graph" id="graph" viewBox="0 0 300 90" preserveAspectRatio="none" aria-label="Game graph"></svg>
+      <div class="acc" id="acc"></div>
+      <div class="counts" id="counts"></div>
+      <p class="verdict" id="verdict"></p>
+      <p class="fine">Ratings are an AI's opinion for fun, not a fact. Be nice.</p>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
